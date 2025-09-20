@@ -31,41 +31,72 @@ const QuizPage = ({ onSubmit }) => {
   };
 
   return (
-    <div className="grid gap-3">
-      <h2 className="text-xl font-semibold">Aptitude Quiz</h2>
-      <div className="h-2 bg-[hsl(var(--border))] rounded">
-        <div className="h-2 bg-green-700 rounded" style={{ width: `${progress}%` }} />
+    <div className="min-h-screen bg-[#f5f8f9] flex flex-col items-center">
+      {/* Progress */}
+      <div className="w-full max-w-2xl mx-auto mt-6 mb-2 px-4">
+        <div className="flex justify-between items-center mb-1">
+          <div className="text-base">Question {step + 1} of {quizQuestions.length}</div>
+          <div className="text-base text-gray-700">{progress}% Complete</div>
+        </div>
+        <div className="w-full h-4 rounded-full bg-gray-200">
+          <div className="h-4 rounded-full bg-blue-600 transition-all duration-300" style={{ width: `${progress}%` }} />
+        </div>
       </div>
-      <Card>
-        <h3 className="mt-0 font-semibold">{current.question}</h3>
-        <div className="grid gap-2">
-          {current.options.map((o) => (
-            <label key={o.id} className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name={current.id}
-                checked={answers[current.id] === o.id}
-                onChange={() => select(current.id, o.id)}
-              />
-              <span>{o.text}</span>
-            </label>
-          ))}
-        </div>
-        <div className="flex justify-between mt-3">
-          <Button onClick={() => setStep(clamp(step - 1, 0, quizQuestions.length - 1))} disabled={step === 0}>
-            Previous
-          </Button>
-          {step < quizQuestions.length - 1 ? (
-            <Button onClick={() => setStep(clamp(step + 1, 0, quizQuestions.length - 1))} disabled={!answers[current.id]}>
-              Next
+      {/* Card */}
+      <div className="max-w-2xl w-full mt-6 px-4">
+        <Card className="bg-[#f9fbfa] p-10 rounded-2xl shadow border border-gray-100">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold mb-1 text-gray-900">Career Aptitude Assessment</h2>
+            <p className="text-gray-500">Answer honestly to get the most accurate career recommendations</p>
+          </div>
+          <div className="mb-7">
+            <div className="text-xl font-semibold mb-3 text-gray-900">{current.question}</div>
+            <ul className="space-y-4">
+              {current.options.map((o) => (
+                <li key={o.id}>
+                  <label className="flex items-center gap-3 cursor-pointer text-lg">
+                    <input
+                      type="radio"
+                      name={current.id}
+                      className="accent-blue-600 w-6 h-6"
+                      checked={answers[current.id] === o.id}
+                      onChange={() => select(current.id, o.id)}
+                    />
+                    <span>{o.text}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex justify-between items-center">
+            <Button
+              variant="secondary"
+              className="rounded-lg px-6 py-2 flex items-center gap-2 text-lg font-semibold"
+              onClick={() => setStep(clamp(step - 1, 0, quizQuestions.length - 1))}
+              disabled={step === 0}
+            >
+              <span className="text-xl">←</span> Previous
             </Button>
-          ) : (
-            <Button onClick={() => onSubmit(computeRecommendations())} disabled={Object.keys(answers).length < quizQuestions.length}>
-              Submit
-            </Button>
-          )}
-        </div>
-      </Card>
+            {step < quizQuestions.length - 1 ? (
+              <Button
+                className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-8 py-2 text-lg font-semibold"
+                onClick={() => setStep(clamp(step + 1, 0, quizQuestions.length - 1))}
+                disabled={!answers[current.id]}
+              >
+                Next <span className="text-xl">→</span>
+              </Button>
+            ) : (
+              <Button
+                className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-8 py-2 text-lg font-semibold"
+                onClick={() => onSubmit(computeRecommendations())}
+                disabled={Object.keys(answers).length < quizQuestions.length}
+              >
+                Submit
+              </Button>
+            )}
+          </div>
+        </Card>
+      </div>
     </div>
   );
 };
